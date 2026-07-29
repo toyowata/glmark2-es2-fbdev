@@ -1,5 +1,5 @@
 //
-// Copyright © 2012 Linaro Limited
+// Copyright ï¿½ 2012 Linaro Limited
 //
 // This file is part of the glmark2 OpenGL (ES) 2.0 benchmark.
 //
@@ -243,7 +243,7 @@ DistanceRenderTarget::teardown()
 {
     program_.stop();
     program_.release();
-    if (tex_) {
+    if (1) {
         glDeleteTextures(2, &tex_[0]);
         tex_[DEPTH] = tex_[COLOR] = 0;
     }

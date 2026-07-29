@@ -21,13 +21,13 @@ class ConfigSet(object):
 		keys=set()
 		cur=self
 		while cur:
-			keys.update(cur.table.keys())
+			keys.update(list(cur.table.keys()))
 			cur=getattr(cur,'parent',None)
 		keys=list(keys)
 		keys.sort()
 		return keys
 	def __str__(self):
-		return"\n".join(["%r %r"%(x,self.__getitem__(x))for x in self.keys()])
+		return"\n".join(["%r %r"%(x,self.__getitem__(x))for x in list(self.keys())])
 	def __getitem__(self,key):
 		try:
 			while 1:
@@ -67,7 +67,7 @@ class ConfigSet(object):
 		except AttributeError:
 			pass
 		else:
-			keys=tbl.keys()
+			keys=list(tbl.keys())
 			for x in keys:
 				tbl[x]=copy.deepcopy(tbl[x])
 			self.table=tbl
@@ -142,7 +142,7 @@ class ConfigSet(object):
 			tbl[g(2)]=eval(g(3))
 		Logs.debug('env: %s'%str(self.table))
 	def update(self,d):
-		for k,v in d.items():
+		for k,v in list(d.items()):
 			self[k]=v
 	def stash(self):
 		self.undo_stack=self.undo_stack+[self.table]

@@ -1,4 +1,3 @@
-import commands
 import subprocess
 import os
 import Options
@@ -22,7 +21,7 @@ FLAVORS = {
     'wayland-glesv2' : 'glmark2-es2-wayland',
     'fbdev-glesv2' : 'glmark2-es2-fbdev'
 }
-FLAVORS_STR = ", ".join(FLAVORS.keys())
+FLAVORS_STR = ", ".join(list(FLAVORS.keys()))
 
 def option_list_cb(option, opt, value, parser):
     value = value.split(',')

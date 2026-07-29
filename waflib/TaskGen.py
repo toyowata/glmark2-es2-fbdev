@@ -31,13 +31,13 @@ class task_gen(object):
 			except AttributeError:
 				self.bld.idx={}
 				self.idx=self.bld.idx[id(self.path)]=1
-		for key,val in kw.items():
+		for key,val in list(kw.items()):
 			setattr(self,key,val)
 	def __str__(self):
 		return"<task_gen %r declared in %s>"%(self.name,self.path.abspath())
 	def __repr__(self):
 		lst=[]
-		for x in self.__dict__.keys():
+		for x in list(self.__dict__.keys()):
 			if x not in['env','bld','compiled_tasks','tasks']:
 				lst.append("%s=%s"%(x,repr(getattr(self,x))))
 		return"bld(%s) in %s"%(", ".join(lst),self.path.abspath())
@@ -76,7 +76,7 @@ class task_gen(object):
 				prec[x]=prec_tbl[x]
 		tmp=[]
 		for a in keys:
-			for x in prec.values():
+			for x in list(prec.values()):
 				if a in x:break
 			else:
 				tmp.append(a)
@@ -118,7 +118,7 @@ class task_gen(object):
 		for k in task_gen.mappings:
 			if name.endswith(k):
 				return task_gen.mappings[k]
-		raise Errors.WafError("File %r has no mapping in %r (did you forget to load a waf tool?)"%(node,task_gen.mappings.keys()))
+		raise Errors.WafError("File %r has no mapping in %r (did you forget to load a waf tool?)"%(node,list(task_gen.mappings.keys())))
 	def create_task(self,name,src=None,tgt=None):
 		task=Task.classes[name](env=self.env.derive(),generator=self)
 		if src:
@@ -154,7 +154,7 @@ def declare_chain(name='',rule=None,reentrant=None,color='BLUE',ext_in=[],ext_ou
 			_ext_in=ext_in[0]
 		tsk=self.create_task(name,node)
 		cnt=0
-		keys=self.mappings.keys()+self.__class__.mappings.keys()
+		keys=list(self.mappings.keys())+list(self.__class__.mappings.keys())
 		for x in ext:
 			k=node.change_ext(x,ext_in=_ext_in)
 			tsk.outputs.append(k)

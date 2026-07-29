@@ -6,7 +6,7 @@ import random,atexit
 try:
 	from queue import Queue
 except:
-	from Queue import Queue
+	from queue import Queue
 from waflib import Utils,Task,Errors,Logs
 GAP=10
 class TaskConsumer(Utils.threading.Thread):
@@ -95,7 +95,7 @@ class Parallel(object):
 				self.outstanding+=self.frozen
 				self.frozen=[]
 			elif not self.count:
-				self.outstanding.extend(self.biter.next())
+				self.outstanding.extend(next(self.biter))
 				self.total=self.bld.total()
 				break
 	def add_more_tasks(self,tsk):

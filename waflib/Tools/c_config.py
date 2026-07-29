@@ -120,7 +120,7 @@ def validate_cfg(self,kw):
 		if not'msg'in kw:
 			kw['msg']='Checking for %r version'%kw['modversion']
 		return
-	for x in cfg_ver.keys():
+	for x in list(cfg_ver.keys()):
 		y=x.replace('-','_')
 		if y in kw:
 			if not'package'in kw:
@@ -153,7 +153,7 @@ def exec_cfg(self,kw):
 	defi=kw.get('define_variable',None)
 	if not defi:
 		defi=self.env.PKG_CONFIG_DEFINES or{}
-	for key,val in defi.items():
+	for key,val in list(defi.items()):
 		lst.append('--define-variable=%s=%s'%(key,val))
 	if kw['package']:
 		lst.extend(Utils.to_list(kw['package']))
@@ -191,7 +191,7 @@ def check_cfg(self,*k,**kw):
 	ret=None
 	try:
 		ret=self.exec_cfg(kw)
-	except self.errors.WafError ,e:
+	except self.errors.WafError as e:
 		if'errmsg'in kw:
 			self.end_msg(kw['errmsg'],'YELLOW')
 		if Logs.verbose>1:
@@ -364,7 +364,7 @@ def check(self,*k,**kw):
 	ret=None
 	try:
 		ret=self.run_c_code(*k,**kw)
-	except self.errors.ConfigurationError ,e:
+	except self.errors.ConfigurationError as e:
 		self.end_msg(kw['errmsg'],'YELLOW')
 		if Logs.verbose>1:
 			raise
@@ -399,7 +399,7 @@ def test_exec_fun(self):
 CACHE_RESULTS=1
 COMPILE_ERRORS=2
 def run_c_code(self,*k,**kw):
-	lst=[str(v)for(p,v)in kw.items()if p!='env']
+	lst=[str(v)for(p,v)in list(kw.items())if p!='env']
 	h=Utils.h_list(lst)
 	dir=self.bldnode.abspath()+os.sep+(not Utils.is_win32 and'.'or'')+'conf_check_'+Utils.to_hex(h)
 	try:
@@ -435,7 +435,7 @@ def run_c_code(self,*k,**kw):
 	bld.all_envs.update(self.all_envs)
 	bld.env=kw['env']
 	o=bld(features=kw['features'],source=kw['compile_filename'],target='testprog')
-	for k,v in kw.items():
+	for k,v in list(kw.items()):
 		setattr(o,k,v)
 	self.to_log("==>\n%s\n<=="%kw['code'])
 	bld.targets='*'
@@ -555,12 +555,11 @@ def get_cc_version(conf,cc,gcc=False,icc=False):
 	env=conf.env.env or None
 	try:
 		p=Utils.subprocess.Popen(cmd,stdin=Utils.subprocess.PIPE,stdout=Utils.subprocess.PIPE,stderr=Utils.subprocess.PIPE,env=env)
-		p.stdin.write('\n')
-		out=p.communicate()[0]
+		out=p.communicate(input=b'\n')[0]
 	except:
 		conf.fatal('Could not determine the compiler version %r'%cmd)
 	if not isinstance(out,str):
-		out=out.decode(sys.stdout.encoding)
+		out=out.decode(sys.stdout.encoding or 'utf-8')
 	if gcc:
 		if out.find('__INTEL_COMPILER')>=0:
 			conf.fatal('The intel compiler pretends to be gcc')

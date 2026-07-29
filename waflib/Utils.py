@@ -17,7 +17,7 @@ except ImportError:
 		def popleft(self):
 			return self.pop(0)
 try:
-	import _winreg as winreg
+	import winreg as winreg
 except:
 	try:
 		import winreg
@@ -28,13 +28,20 @@ try:
 	from collections import UserDict
 except:
 	from UserDict import UserDict
-try:
-	from hashlib import md5
-except:
-	try:
-		from md5 import md5
-	except:
-		pass
+from hashlib import md5 as _md5
+
+class md5(object):
+	"""Compatibility wrapper accepting the text values used by Waf 1.6."""
+	def __init__(self, data=b''):
+		self._hash = _md5()
+		if data:
+			self.update(data)
+	def update(self, data):
+		if isinstance(data, str):
+			data = data.encode('utf-8')
+		return self._hash.update(data)
+	def __getattr__(self, name):
+		return getattr(self._hash, name)
 try:
 	import threading
 except:
@@ -196,11 +203,11 @@ def check_dir(path):
 	if not os.path.isdir(path):
 		try:
 			os.makedirs(path)
-		except OSError ,e:
+		except OSError as e:
 			if not os.path.isdir(path):
 				raise Errors.WafError('Cannot create the folder %r'%path,ex=e)
 def def_attrs(cls,**kw):
-	for k,v in kw.items():
+	for k,v in list(kw.items()):
 		if not hasattr(cls,k):
 			setattr(cls,k,v)
 def quote_define_name(s):

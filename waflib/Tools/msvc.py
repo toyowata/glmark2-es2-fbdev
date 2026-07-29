@@ -4,7 +4,7 @@
 
 import os,sys,re,tempfile
 try:
-	import _winreg
+	import winreg
 except:
 	try:
 		import winreg as _winreg
@@ -99,7 +99,7 @@ echo LIB=%%LIB%%
 	try:
 		try:
 			conf.cmd_and_log(cxx+['/help'],env=env)
-		except Exception ,e:
+		except Exception as e:
 			debug('msvc: get_msvc_version: %r %r %r -> failure'%(compiler,version,target))
 			debug(str(e))
 			conf.fatal('msvc: cannot run the compiler (in get_msvc_version)')
@@ -111,24 +111,24 @@ echo LIB=%%LIB%%
 def gather_wsdk_versions(conf,versions):
 	version_pattern=re.compile('^v..?.?\...?.?')
 	try:
-		all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Microsoft\\Microsoft SDKs\\Windows')
+		all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Microsoft\\Microsoft SDKs\\Windows')
 	except WindowsError:
 		try:
-			all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Microsoft\\Microsoft SDKs\\Windows')
+			all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Microsoft\\Microsoft SDKs\\Windows')
 		except WindowsError:
 			return
 	index=0
 	while 1:
 		try:
-			version=_winreg.EnumKey(all_versions,index)
+			version=winreg.EnumKey(all_versions,index)
 		except WindowsError:
 			break
 		index=index+1
 		if not version_pattern.match(version):
 			continue
 		try:
-			msvc_version=_winreg.OpenKey(all_versions,version)
-			path,type=_winreg.QueryValueEx(msvc_version,'InstallationFolder')
+			msvc_version=winreg.OpenKey(all_versions,version)
+			path,type=winreg.QueryValueEx(msvc_version,'InstallationFolder')
 		except WindowsError:
 			continue
 		if os.path.isfile(os.path.join(path,'bin','SetEnv.cmd')):
@@ -142,10 +142,10 @@ def gather_wsdk_versions(conf,versions):
 def gather_wince_supported_platforms():
 	supported_wince_platforms=[]
 	try:
-		ce_sdk=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Microsoft\\Windows CE Tools\\SDKs')
+		ce_sdk=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Microsoft\\Windows CE Tools\\SDKs')
 	except WindowsError:
 		try:
-			ce_sdk=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Microsoft\\Windows CE Tools\\SDKs')
+			ce_sdk=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Microsoft\\Windows CE Tools\\SDKs')
 		except WindowsError:
 			ce_sdk=''
 	if not ce_sdk:
@@ -153,16 +153,16 @@ def gather_wince_supported_platforms():
 	ce_index=0
 	while 1:
 		try:
-			sdk_device=_winreg.EnumKey(ce_sdk,ce_index)
+			sdk_device=winreg.EnumKey(ce_sdk,ce_index)
 		except WindowsError:
 			break
 		ce_index=ce_index+1
-		sdk=_winreg.OpenKey(ce_sdk,sdk_device)
+		sdk=winreg.OpenKey(ce_sdk,sdk_device)
 		try:
-			path,type=_winreg.QueryValueEx(sdk,'SDKRootDir')
+			path,type=winreg.QueryValueEx(sdk,'SDKRootDir')
 		except WindowsError:
 			try:
-				path,type=_winreg.QueryValueEx(sdk,'SDKInformation')
+				path,type=winreg.QueryValueEx(sdk,'SDKInformation')
 				path,xml=os.path.split(path)
 			except WindowsError:
 				continue
@@ -183,17 +183,17 @@ def gather_msvc_detected_versions():
 	for vcver,vcvar in[('VCExpress','Exp'),('VisualStudio','')]:
 		try:
 			prefix='SOFTWARE\\Wow6432node\\Microsoft\\'+vcver
-			all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,prefix)
+			all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,prefix)
 		except WindowsError:
 			try:
 				prefix='SOFTWARE\\Microsoft\\'+vcver
-				all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,prefix)
+				all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,prefix)
 			except WindowsError:
 				continue
 		index=0
 		while 1:
 			try:
-				version=_winreg.EnumKey(all_versions,index)
+				version=winreg.EnumKey(all_versions,index)
 			except WindowsError:
 				break
 			index=index+1
@@ -252,10 +252,10 @@ def gather_msvc_versions(conf,versions):
 	for(v,version,reg)in gather_msvc_detected_versions():
 		try:
 			try:
-				msvc_version=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,reg+"\\Setup\\VC")
+				msvc_version=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,reg+"\\Setup\\VC")
 			except WindowsError:
-				msvc_version=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,reg+"\\Setup\\Microsoft Visual C++")
-			path,type=_winreg.QueryValueEx(msvc_version,'ProductDir')
+				msvc_version=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,reg+"\\Setup\\Microsoft Visual C++")
+			path,type=winreg.QueryValueEx(msvc_version,'ProductDir')
 			vc_paths.append((version,os.path.abspath(str(path))))
 		except WindowsError:
 			continue
@@ -271,16 +271,16 @@ def gather_msvc_versions(conf,versions):
 def gather_icl_versions(conf,versions):
 	version_pattern=re.compile('^...?.?\....?.?')
 	try:
-		all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Intel\\Compilers\\C++')
+		all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Wow6432node\\Intel\\Compilers\\C++')
 	except WindowsError:
 		try:
-			all_versions=_winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Intel\\Compilers\\C++')
+			all_versions=winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,'SOFTWARE\\Intel\\Compilers\\C++')
 		except WindowsError:
 			return
 	index=0
 	while 1:
 		try:
-			version=_winreg.EnumKey(all_versions,index)
+			version=winreg.EnumKey(all_versions,index)
 		except WindowsError:
 			break
 		index=index+1
@@ -291,9 +291,9 @@ def gather_icl_versions(conf,versions):
 			try:
 				if target=='intel64':targetDir='EM64T_NATIVE'
 				else:targetDir=target
-				_winreg.OpenKey(all_versions,version+'\\'+targetDir)
-				icl_version=_winreg.OpenKey(all_versions,version)
-				path,type=_winreg.QueryValueEx(icl_version,'ProductDir')
+				winreg.OpenKey(all_versions,version+'\\'+targetDir)
+				icl_version=winreg.OpenKey(all_versions,version)
+				path,type=winreg.QueryValueEx(icl_version,'ProductDir')
 				if os.path.isfile(os.path.join(path,'bin','iclvars.bat')):
 					try:
 						targets.append((target,(arch,conf.get_msvc_version('intel',version,target,os.path.join(path,'bin','iclvars.bat')))))
@@ -303,8 +303,8 @@ def gather_icl_versions(conf,versions):
 				pass
 		for target,arch in all_icl_platforms:
 			try:
-				icl_version=_winreg.OpenKey(all_versions,version+'\\'+target)
-				path,type=_winreg.QueryValueEx(icl_version,'ProductDir')
+				icl_version=winreg.OpenKey(all_versions,version+'\\'+target)
+				path,type=winreg.QueryValueEx(icl_version,'ProductDir')
 				if os.path.isfile(os.path.join(path,'bin','iclvars.bat')):
 					try:
 						targets.append((target,(arch,conf.get_msvc_version('intel',version,target,os.path.join(path,'bin','iclvars.bat')))))

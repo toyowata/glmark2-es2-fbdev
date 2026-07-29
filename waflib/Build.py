@@ -2,9 +2,7 @@
 # encoding: utf-8
 # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
 
-import os,sys,errno,re,shutil
-try:import cPickle
-except:import pickle as cPickle
+import os,sys,errno,re,shutil,pickle
 from waflib import Runner,TaskGen,Utils,ConfigSet,Task,Logs,Options,Context,Errors
 import waflib.Node
 CACHE_DIR='c4che'
@@ -136,8 +134,8 @@ class BuildContext(Context.Context):
 					waflib.Node.pickle_lock.acquire()
 					waflib.Node.Nod3=self.node_class
 					try:
-						data=cPickle.load(f)
-					except Exception ,e:
+						data=pickle.load(f)
+					except Exception as e:
 						Logs.debug('build: could not pickle the build cache %s: %r'%(dbfn,e))
 					else:
 						for x in SAVED_ATTRS:
@@ -159,7 +157,7 @@ class BuildContext(Context.Context):
 			f=None
 			try:
 				f=open(db+'.tmp','wb')
-				cPickle.dump(data,f)
+				pickle.dump(data,f)
 			finally:
 				if f:
 					f.close()
@@ -577,7 +575,7 @@ class UninstallContext(InstallContext):
 		self.uninstall.append(tgt)
 		try:
 			os.remove(tgt)
-		except OSError ,e:
+		except OSError as e:
 			if e.errno!=errno.ENOENT:
 				if not getattr(self,'uninstall_error',None):
 					self.uninstall_error=True

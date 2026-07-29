@@ -498,7 +498,7 @@ def set_file_constraints(tasks):
 			ins[id(a)].add(x)
 		for a in getattr(x,'outputs',[]):
 			outs[id(a)].add(x)
-	links=set(ins.keys()).intersection(outs.keys())
+	links=set(ins.keys()).intersection(list(outs.keys()))
 	for k in links:
 		for a in ins[k]:
 			a.run_after.update(outs[k])

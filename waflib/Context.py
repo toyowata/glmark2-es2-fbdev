@@ -65,6 +65,7 @@ class Context(ctx):
 		self.node_class=node_class
 		self.node_class.__module__="waflib.Node"
 		self.node_class.__name__="Nod3"
+		self.node_class.__qualname__="Nod3"
 		self.node_class.ctx=self
 		self.root=self.node_class('',None)
 		self.cur_script=None
@@ -173,7 +174,7 @@ class Context(ctx):
 		try:
 			p=subprocess.Popen(cmd,**kw)
 			(out,err)=p.communicate()
-		except Exception ,e:
+		except Exception as e:
 			raise Errors.WafError('Execution failure: %s'%str(e),ex=e)
 		if not isinstance(out,str):
 			out=out.decode(sys.stdout.encoding or'iso8859-1')

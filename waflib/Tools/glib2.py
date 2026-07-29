@@ -68,7 +68,7 @@ def process_enums(self):
 			options.append('--template %s'%(template_node.abspath()))
 			inputs.append(template_node)
 		params={'file-head':'--fhead','file-prod':'--fprod','file-tail':'--ftail','enum-prod':'--eprod','value-head':'--vhead','value-prod':'--vprod','value-tail':'--vtail','comments':'--comments'}
-		for param,option in params.items():
+		for param,option in list(params.items()):
 			if enum[param]:
 				options.append('%s %r'%(option,enum[param]))
 		env['GLIB_MKENUMS_OPTIONS']=' '.join(options)
